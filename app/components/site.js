@@ -52,7 +52,7 @@ export function Landing({showAuth}){
    <div><span className="kicker">Project scope &amp; delivery</span>
     <h1>Agree on the work before it starts.</h1>
     <p>Turn a client request into a clear brief. Decide what’s included, agree on a price and track changes through delivery.</p>
-    <div className="actions"><button className="primary" onClick={()=>showAuth(true)}>Create account <Icon name="arrow" size={17}/></button><a href="/product">See how it works</a></div>
+    <div className="actions"><button className="primary" onClick={()=>showAuth(true)}>Create account <Icon name="arrow" size={17}/></button><a href="/demo">Try the demo</a><a href="/product">See how it works</a></div>
    </div>
    <Preview screen="overview" caption="Project overview"/>
   </section>

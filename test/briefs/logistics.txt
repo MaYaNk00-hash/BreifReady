@@ -1,0 +1,1 @@
+Operators must be able to scan parcels, print labels and track shipments. Integrate ShipStation. Reports, alerts and route maps are not required. Launch by 2027-04-06.

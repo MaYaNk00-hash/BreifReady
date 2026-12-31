@@ -1,0 +1,13 @@
+Hi, I'm Riya from Oak & Loom, a small sustainable home decor brand. We need to redesign our existing e-commerce website because it looks outdated and customers complain that checkout is confusing.
+
+We want a responsive website with a homepage, product listing, product details, cart, checkout, customer login, order tracking and an admin dashboard to manage products and orders. We have around 120 products, but probably only 40 need to be uploaded initially. We also want a WhatsApp contact button and basic SEO.
+
+Please integrate Razorpay for online payments and allow cash on delivery. We already have hosting and a domain. Our current website is on WordPress, but feel free to suggest a better technology if necessary. Existing customer and order data must not be lost during migration.
+
+We will provide our logo, product photos and brand guidelines. Some product descriptions are still being written. The website should have a clean premium look, similar to modern furniture brands, with smooth animations but fast loading on mobile.
+
+Our budget is ₹65,000, including development and design. We would ideally like the website live by 25 January 2027, but our marketing campaign starts on 20 January, so it would be great if the main pages were ready before then.
+
+We need unlimited small changes until we are satisfied. Please include one month of support after launch. We might also need a discount coupon system, multilingual support and an inventory sync with our physical store, but we can discuss those later.
+
+Can you send a proposal with milestones, payment terms and an estimated timeline? We want to review the design before development starts. Let me know what else you need from our side.

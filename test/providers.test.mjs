@@ -79,3 +79,17 @@ test('provider quota failure preserves source and does not expose response text'
  assert.match(review.warning,/quota/)
  assert(!JSON.stringify(review).includes('private provider error'))
 })
+
+test('Supabase failures provide actionable guidance without raw provider errors',async()=>{
+ for(const [action,code,status,pattern] of [
+  ['login','invalid_credentials',401,/Invalid email or password/],
+  ['login','email_not_confirmed',401,/Confirm your email/],
+  ['signup','weak_password',400,/stronger password/],
+  ['signup','email_address_not_authorized',503,/delivery is restricted/],
+  ['signup','over_email_send_rate_limit',429,/Too many/],
+  ['signup','signup_disabled',503,/registration is disabled/]
+ ]){
+  await assert.rejects(supabaseIdentity(action,b,{...opts,fetcher:async()=>response({error_code:code,msg:'private provider info'},400)}),
+   e=>e.status===status&&pattern.test(e.message)&&!e.message.includes('private provider info'))
+ }
+})

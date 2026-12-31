@@ -31,6 +31,14 @@ with sync_playwright() as p:
             page.keyboard.press('Tab')
             assert page.locator(':focus').count()==1
     assert page.goto(base+'/unknown-route').status==404
+    assert page.goto(base+'/demo',wait_until='networkidle').status==200
+    page.set_viewport_size({'width':390,'height':844})
+    page.get_by_role('button',name='Analyze request').click()
+    expect(page.get_by_role('heading',name='Requirement review')).to_be_visible()
+    expect(page.get_by_text('Optional · Feature',exact=True).first).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not page.context.cookies()
+    page.set_viewport_size({'width':1440,'height':900})
     page.goto(base+'/help')
     page.get_by_role('link',name='Sign in').click()
     expect(page.get_by_role('dialog',name='Sign in')).to_be_visible()

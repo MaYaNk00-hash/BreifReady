@@ -13,3 +13,11 @@ test-results/
 .venv/
 node_modules.stale/
 BriefReady-source.zip
+__pycache__/
+*.pyc
+*.key
+*.pem
+*.bak
+backup*.sql
+*.sql.gz
+.vercel/

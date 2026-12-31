@@ -1,0 +1,9 @@
+Hi, we're Greenfield Events. We need a web platform for our sustainability conference in February. Visitors should be able to browse the event schedule, view speaker profiles, register for the conference, receive confirmation emails, and download a QR-based entry pass. Our staff need a dashboard to view registrations, check attendees in, and export attendance to CSV.
+
+We expect about 800 attendees, but the venue capacity is 600. Please clarify whether we should introduce a waiting list. Registration should work on mobile, and the platform should be fast and accessible. We do not want a native mobile app or online payment processing in the initial release.
+
+We'll supply our logo, speaker photographs, biographies, event schedule and venue information. Speaker details are not finalized. We have an existing domain but haven't selected hosting yet.
+
+The budget is ₹55,000. We want registration open by 20 January 2027 and the final platform ready by 5 February 2027. Our sponsor announcement is on 18 January, so we might need the homepage earlier. We might also need SMS reminders, multilingual support and sponsor analytics, but let's discuss those separately after the initial release.
+
+Please include testing, staff training and two weeks of support after the conference. We would like a proposal with milestones, payment terms and responsibilities. We need approval of the design before development begins.

@@ -1,0 +1,10 @@
+.env*
+.next/
+data/
+test-results/
+.venv/
+*.log
+*.dump
+*.sqlite*
+*.zip
+node_modules.stale/

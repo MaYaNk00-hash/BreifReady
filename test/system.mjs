@@ -24,7 +24,7 @@ try{
  await cmd(process.execPath,['test/commercial-http.mjs'])
  await cmd(process.execPath,['test/load.mjs'])
  if(process.env.RUN_BROWSER==='1'){
-  for(const name of ['intake.py','arctic.py','browser.py','motion.py'])await cmd('python',['test/'+name],{...env,...(process.env.CHROMIUM_EXECUTABLE?{CHROMIUM_EXECUTABLE:process.env.CHROMIUM_EXECUTABLE}:{})})
+  for(const name of ['intake.py','auth-browser.py','arctic.py','browser.py','motion.py'])await cmd('python',['test/'+name],{...env,...(process.env.CHROMIUM_EXECUTABLE?{CHROMIUM_EXECUTABLE:process.env.CHROMIUM_EXECUTABLE}:{})})
  }
  // Isolate restart persistence with a dedicated account/session and verify it after restart.
  const email='restart-'+crypto.randomUUID()+'@example.com'

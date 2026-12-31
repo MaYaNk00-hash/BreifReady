@@ -19,6 +19,7 @@ export default function Home(){
  const [sessionCount,setSessionCount]=useState(null),[listState,setListState]=useState('loading')
  const [ready,setReady]=useState(false)
  const inFlight=useRef(false),toastTimer=useRef(null)
+ const [authNotice,setAuthNotice]=useState('')
  const [recoveryEnabled,setRecoveryEnabled]=useState(false),[recoveryMode,setRecoveryMode]=useState(false),[recoveryToken,setRecoveryToken]=useState('')
  function flash(t){clearTimeout(toastTimer.current);setToast(t);toastTimer.current=setTimeout(()=>setToast(''),3500)}
  async function run(fn){if(inFlight.current)return false;inFlight.current=true;setBusy(true);setError('');try{await fn();return true}catch(e){setError([403,404].includes(e.status)?'Access unavailable. Check the account and project invitation. '+e.message:e.message);if(user&&e.status===401){clearPrivate();setNewAccount(false);setAuth(true)}
@@ -32,16 +33,47 @@ export default function Home(){
  }
  function clearPrivate(){setListState('loading');setSessionCount(null);setPtitle('');setEmail('');setName('');setPassword('');setFilter('All');setUser(null);setProjects([]);setProject(null);setTab('dashboard');setStage('overview');setSource('');setReview(null);setBrief('');setCheck('');setQs('');setSelected(null);setTerms(initialTerms);setResolutionIds([]);setBackupDraft(null);setJoinInfo(null);setUseAI(false);resetProjectDrafts()}
  function resetProjectDrafts(){setInviteUrl('');setImpact(null);setAnswers({});setRequest('');setHours('');setRate('');setDate('');setClassification('needs review');setMilTitle('');setMilDue('');setReason('');setNoticeDate('');setObligations('')}
- function projectTerms(p){const v=p.versions.find(v=>v.id===(p.pendingVersion||p.activeVersion));return v?{...v.terms}:{...initialTerms,title:p.title,scope:p.review.records.filter(r=>r.status==='Confirmed').map(r=>(r.modality==='excluded'?'EXCLUDED: ':'')+r.description).join('\n')}}
+ function projectTerms(p){const v=p.versions.find(v=>v.id===(p.pendingVersion||p.activeVersion));return v?{...v.terms}:{...initialTerms,title:p.title,scope:p.review.records.filter(r=>r.status==='Confirmed'&&(r.modality==='excluded'||['Feature','Deliverable','Integration','Policy','Acceptance'].includes(r.category))).map(r=>(r.modality==='excluded'?'EXCLUDED: ':'')+r.description).join('\n')}}
  function load(p){setProject(p);const v=p.versions.find(v=>v.id===(p.pendingVersion||p.activeVersion));setTerms(projectTerms(p));setResolutionIds(v?.resolutions?.map(r=>r.id)||[]);setTab('workspace')}
- useEffect(()=>{const fragment=new URLSearchParams(window.location.hash.slice(1));if(fragment.get('type')==='recovery'&&fragment.get('access_token')){setRecoveryToken(fragment.get('access_token'));setAuth(true);setNewAccount(false);window.history.replaceState({},'',window.location.pathname+window.location.search)}api('capabilities').then(d=>{setRecoveryEnabled(d.recovery);setAiRequiresSignIn(d.aiRequiresSignIn);setAiConfigured(d.aiConfigured);setSupportEmail(d.supportEmail)}).catch(()=>{});const q=new URLSearchParams(window.location.search),inv=fragment.get('invite')?fragment:q;if(inv.get('invite')&&inv.get('project')){setJoinInfo({projectId:inv.get('project'),token:inv.get('invite')});window.history.replaceState({},'',window.location.pathname)};run(async()=>{const d=await api('me');setUser(d.user);if(d.user)await list()
+ useEffect(()=>{const fragment=new URLSearchParams(window.location.hash.slice(1));if(fragment.get('error')||fragment.get('error_code')){
+  window.history.replaceState({},'',window.location.pathname+window.location.search)
+  showAuth()
+  setAuthNotice('This email link is invalid or expired. Request a new link and try again.')
+ }else if(fragment.get('type')==='signup'&&fragment.get('access_token')){
+  window.history.replaceState({},'',window.location.pathname+window.location.search)
+  showAuth()
+  setAuthNotice('Email confirmed. Sign in to open your dashboard.')
+ }else if(fragment.get('type')==='recovery'&&fragment.get('access_token')){setRecoveryToken(fragment.get('access_token'));setAuth(true);setNewAccount(false);window.history.replaceState({},'',window.location.pathname+window.location.search)}api('capabilities').then(d=>{setRecoveryEnabled(d.recovery);setAiRequiresSignIn(d.aiRequiresSignIn);setAiConfigured(d.aiConfigured);setSupportEmail(d.supportEmail)}).catch(()=>{});const q=new URLSearchParams(window.location.search),inv=fragment.get('invite')?fragment:q;if(inv.get('invite')&&inv.get('project')){setJoinInfo({projectId:inv.get('project'),token:inv.get('invite')});window.history.replaceState({},'',window.location.pathname)};run(async()=>{const d=await api('me');setUser(d.user);if(d.user)await list()
  else if(q.get('auth')==='login'&&!fragment.get('access_token')){showAuth();window.history.replaceState({},'',window.location.pathname)}}).finally(()=>setReady(true))},[])
  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[tab,stage])
- useEffect(()=>{if(!auth)return;const close=e=>{if(e.key==='Escape')setAuth(false)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[auth])
- async function authorize(){await run(async()=>{if(recoveryToken){await api('resetPassword',{recoveryToken,password});setRecoveryToken('');setPassword('');clearPrivate();flash('Password updated. Sign in with your new password.');return}if(recoveryMode){await api('forgotPassword',{email});setRecoveryMode(false);flash('If your account exists, a recovery email has been requested.');return}const a=await api(newAccount?'signup':'login',{email,password,name});if(a.verificationRequired){setPassword('');setNewAccount(false);flash('Check your email to confirm your account, then sign in.');return}setUser(a.user);setTab('dashboard');setAuth(false);setPassword('');await list();flash('Signed in')})}
+ function resetAuthFeedback(){setError('');setAuthNotice('');setPassword('')}
+ async function authorize(){
+  setAuthNotice('')
+  await run(async()=>{
+   if(recoveryToken){
+    await api('resetPassword',{recoveryToken,password})
+    setRecoveryToken('');clearPrivate();setNewAccount(false)
+    setAuthNotice('Password updated. Sign in with your new password.')
+    return
+   }
+   if(recoveryMode){
+    await api('forgotPassword',{email:email.trim()})
+    setRecoveryMode(false)
+    setAuthNotice('If your account exists, check your inbox and spam folder for the recovery link.')
+    return
+   }
+   const a=await api(newAccount?'signup':'login',{email:email.trim(),password,...(newAccount?{name:name.trim()}:{})})
+   setPassword('');setNewAccount(false)
+   if(a.verificationRequired){
+    setAuthNotice('Check your inbox and spam folder for a confirmation link. If you already have an account, sign in.')
+    return
+   }
+   setUser(a.user);setTab('dashboard');setAuth(false);await list();flash('Signed in')
+  })
+ }
  async function signout(){await run(async()=>{await api('logout');clearPrivate();flash('Signed out')})}
- function addCandidate(quote,category){try{const next=sourceCandidate(review,quote,category);setReview(next);setQs(q=>q+'\n- '+next.records.at(-1).question);setBrief(b=>b+'\n- '+category+': proposed detail — '+quote);setError('');flash('Source-backed candidate added; not confirmed');return true}catch(e){setError(e.message);return false}}
- async function examine(){await run(async()=>{const r=await api('analyze',{source,useAI});setReview(r);setBrief(renderBrief(r));setCheck(renderChecklist(r));setQs(renderQuestions(r));setSelected(null);setFilter('All');flash(useAI&&r.mode==='rules'?'Gemini unavailable. Showing rule-based results.':'Review generated')})}
+ function addCandidate(quote,category,question){try{const next=sourceCandidate(review,quote,category,question);setReview(next);setQs(q=>q+'\n- '+next.records.at(-1).question);setBrief(b=>b+'\n- '+category+': proposed detail — '+quote);setError('');flash('Source-backed candidate added; not confirmed');return true}catch(e){setError(e.message);return false}}
+ async function examine(){setUseAI(false);await run(async()=>{const r=await api('analyze',{source,useAI});setReview(r);setBrief(renderBrief(r));setCheck(renderChecklist(r));setQs(renderQuestions(r));setSelected(null);setFilter('All');flash(useAI&&r.mode==='rules'?'Gemini unavailable. Showing rule-based results.':'Review generated')})}
  async function copy(t){try{await navigator.clipboard.writeText(t);flash('Copied')}catch{flash('Select and copy the text manually')}}
  async function createProject(){if(review?.source!==source){setError('Analyze the latest request before creating a project.');return}if(!user){setAuth(true);return}if(!review){setError('Analyze a request first.');return}await run(async()=>{const d=await api('create',{title:ptitle,review:{...review,records:review.records.filter(r=>r.id.startsWith('M')||r.reason==='AI suggestion requires human verification')},draftArtifacts:{brief,checklist:check,questions:qs}});setBackupDraft(null);load(d.project);setStage('overview');resetProjectDrafts();await list();flash('Private project created')})}
  async function open(id,target){await run(async()=>{const d=await api('get',{projectId:id});const changed=id!==project?.id;if(!changed){if(JSON.stringify(terms)!==JSON.stringify(projectTerms(project)))setBackupDraft({terms,resolutionIds})}else setBackupDraft(null);load(d.project);setImpact(null);if(changed)resetProjectDrafts();if(target||changed)setStage(target||'overview')})}
@@ -55,7 +87,7 @@ export default function Home(){
  const controls=project?.role==='freelancer'
  const go=(screen)=>{if(inFlight.current||(!user&&screen!=='dashboard'))return;setTab(screen);setError('');if(user&&['dashboard','projects','account'].includes(screen))run(list)}
  const titles={dashboard:'Dashboard',account:'Account settings',review:'Brief reviewer',projects:'Your projects',workspace:project?.title||'Project workspace'}
- function showAuth(register=false){setError('');setNewAccount(register);setAuth(true)}
+ function showAuth(register=false){resetAuthFeedback();setRecoveryMode(false);setNewAccount(register);setAuth(true)}
  if(!ready)return <div className="site"><SiteHeader/><main><div className="busy-line" role="status">Checking session…</div><Landing showAuth={showAuth}/></main><SiteFooter/></div>
  return <div className={user?"app":"site"}>
  {user?<Sidebar {...{tab,setTab:go,auth,user,projects,signout,busy}}/>:<div inert={auth}><SiteHeader showAuth={showAuth}/></div>}
@@ -69,6 +101,6 @@ export default function Home(){
   tab==='projects'?<ProjectDirectory {...{projects,open,busy}} newReview={()=>go('review')}/>:null}
  {tab==='review'&&user&&<ReviewScreen {...{source,setSource,review,brief,setBrief,check,setCheck,qs,setQs,filter,setFilter,selected,setSelected,useAI,setUseAI,busy,examine,copy,ptitle,setPtitle,createProject,addCandidate,aiRequiresSignIn,aiConfigured,user}}/>}
  {tab==='workspace'&&user&&project&&<WorkspaceScreen {...{project,user,active,pending,controls,stage,setStage,busy,mutate,inviteUrl,copy,setTerms,terms,resolutionIds,setResolutionIds,backupDraft,setBackupDraft,answers,setAnswers,flash,request,setRequest,hours,setHours,rate,setRate,date,setDate,classification,setClassification,impact,setImpact,run,milTitle,setMilTitle,milDue,setMilDue,reason,setReason,noticeDate,setNoticeDate,obligations,setObligations}} exportProject={exportProject} refresh={()=>open(project.id)} back={()=>go('projects')}/>}
- </main>{!user&&<div inert={auth}><SiteFooter/></div>}<AuthDialog {...{auth,newAccount,setNewAccount,name,setName,email,setEmail,password,setPassword,error,busy,setAuth,authorize,recoveryEnabled,recoveryMode,setRecoveryMode,recoveryToken,setRecoveryToken}}/>
+ </main>{!user&&<div inert={auth}><SiteFooter/></div>}<AuthDialog {...{auth,authNotice,resetAuthFeedback,newAccount,setNewAccount,name,setName,email,setEmail,password,setPassword,error,busy,setAuth,authorize,recoveryEnabled,recoveryMode,setRecoveryMode,recoveryToken,setRecoveryToken}}/>
  </div>
 }

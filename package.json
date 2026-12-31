@@ -10,7 +10,9 @@
     "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/start.mjs",
     "check:gemini": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-gemini.mjs",
     "test": "node --test test/*.test.mjs",
-    "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "check:supabase": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.verify scripts/check-supabase.mjs",
+    "db:setup": "node scripts/setup-supabase.mjs",
+    "db:migrate": "node --env-file-if-exists=.env.local --env-file-if-exists=.env.migrate scripts/migrate.mjs",
     "test:system": "node test/system.mjs",
     "test:postgres": "node test/postgres.mjs",
     "test:security": "node test/security.mjs",
@@ -18,6 +20,7 @@
     "test:provider": "node test/provider-http.mjs"
   },
   "dependencies": {
+    "@supabase/server": "^1.10.0",
     "next": "16.5.3",
     "pg": "^8.23.1",
     "react": "19.2.0",
