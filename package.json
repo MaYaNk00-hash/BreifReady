@@ -1,0 +1,33 @@
+{
+  "name": "briefready",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "full-dev": "next dev --hostname localhost",
+    "build": "next build && node scripts/package-standalone.mjs",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/start.mjs",
+    "check:gemini": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-gemini.mjs",
+    "test": "node --test test/*.test.mjs",
+    "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "test:system": "node test/system.mjs",
+    "test:postgres": "node test/postgres.mjs",
+    "test:security": "node test/security.mjs",
+    "test:all": "node scripts/check.mjs",
+    "test:provider": "node test/provider-http.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "pg": "^8.23.1",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "zod": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
+  }
+}

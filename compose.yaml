@@ -1,0 +1,37 @@
+# Local PostgreSQL development only. Production uses managed Supabase and HTTPS.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: briefready
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local database owner password}
+      BR_APP_PASSWORD: ${BR_APP_PASSWORD:?Set a distinct application DB password}
+    volumes:
+      - br-db:/var/lib/postgresql/data
+      - ./db:/opt/briefready/db:ro
+      - ./infra/init-db.sh:/docker-entrypoint-initdb.d/10-briefready.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d briefready"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://briefready_app:${BR_APP_PASSWORD}@db:5432/briefready
+      BRIEFREADY_ENV: development
+      AUTH_MODE: local
+      APP_ORIGIN: http://localhost:3000
+      COOKIE_SECURE: "false"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+volumes:
+  br-db:

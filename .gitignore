@@ -1,0 +1,15 @@
+node_modules/
+.next/
+data/
+.env*
+!.env.example
+*.dump
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+test-results/
+*.xlsx
+.venv/
+node_modules.stale/
+BriefReady-source.zip

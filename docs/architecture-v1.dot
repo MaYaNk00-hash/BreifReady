@@ -1,0 +1,18 @@
+digraph briefready {
+ graph [rankdir=TB,bgcolor="#f4f8fc",pad=.22,label="BriefReady v1  •  Application architecture",labelloc=t,fontname="DejaVu Sans",fontsize=20,nodesep=.32,ranksep=.42]
+ node [shape=box,style="rounded,filled",fillcolor="#ffffff",color="#8eafc7",fontname="DejaVu Sans",fontsize=12,margin=".18,.11"]
+ edge [color="#6c8ca3",fontname="DejaVu Sans",fontsize=10]
+ subgraph cluster_ui {label="PRIVATE WORKSPACE";color="#c5dbeb";style="rounded"; freelancer[label="Freelancer\nReview • scope • estimates • delivery"];client[label="Client\nClarify • approve • accept"];web[label="Next.js / React • Arctic Pearl\nEditable outputs • dashboard • audit • export",fillcolor="#d9eaf6"];{rank=same;freelancer;client}freelancer->web;client->web}
+ api[label="Same-origin server API\nZod • bounded JSON • origin checks • rate limits",fillcolor="#dbeaf3"]
+ web->api [label="HttpOnly cookie"]
+ auth[label="Identity and session service\nLocal scrypt / Supabase Auth"]
+ review[label="Review engine\nRules • source evidence • optional Gemini"]
+ domain[label="Project domain\nAgreement hashes • approval • change • delivery"]
+ api->auth;api->review;api->domain
+ gemini[label="Gemini (optional)\nAuthorized synthetic / client text only",style="rounded,dashed"];review->gemini [style=dashed,label="opt-in"]
+ store[label="Transactional repository\nRevision checks • scoped queries",fillcolor="#e3f1e7"]
+ auth->store;domain->store
+ pg[label="PostgreSQL 17 / Supabase\nRestricted server role + RLS"];sqlite[label="Local SQLite demo\nRelational + WAL"];store->pg;store->sqlite
+ {rank=same;pg;sqlite}
+ ops[label="Ops: migrations • readiness • logs • backup • CI",fillcolor="#dce8f8"];ops->pg [style=dotted];ops->sqlite [style=dotted]
+}

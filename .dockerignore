@@ -1,0 +1,14 @@
+node_modules
+.next
+data
+.git
+.env*
+!.env.example
+*.zip
+test
+*.log
+*.xlsx
+.venv/
+node_modules.stale/
+test-results/
+docs/screenshots/

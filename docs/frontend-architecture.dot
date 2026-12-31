@@ -1,0 +1,35 @@
+digraph BriefReady {
+  graph [rankdir=TB, bgcolor="#edf4fa", pad=.3, nodesep=.32, ranksep=.60, fontname="DejaVu Sans", label="BRIEFREADY  /  PHASE 1 ARCHITECTURE", labelloc=t, fontsize=24, fontcolor="#173651", compound=true];
+  node [shape=box, style="rounded,filled", fillcolor="#f6faff", color="#92b4d2", penwidth=1.4, fontname="DejaVu Sans", fontcolor="#183851", fontsize=11, margin=".18,.12"];
+  edge [color="#6387a7", arrowsize=.70, fontname="DejaVu Sans", fontsize=10, fontcolor="#476683"];
+  f [label="FREELANCER\nReview • propose • submit", fillcolor="#daebf6"];
+  c [label="CLIENT\nClarify • approve • accept", fillcolor="#daebf6"];
+  {rank=same; f;c}
+  subgraph cluster_ui {
+    label="1  /  ARCTIC PEARL PRESENTATION"; labeljust=l; fontsize=13; fontcolor="#41627e"; style="rounded,filled"; color="#a7c4de"; fillcolor="#e0eef8";
+    shell [label="App shell + controller\nSession • navigation • shared draft state"];
+    review [label="Brief reviewer\nExact evidence + editable outputs"];
+    portfolio [label="Dashboard + project directory\nReal project status + search"];
+    overview [label="Private workspace\nOverview + invite / refresh"];
+    {rank=same; review; portfolio; overview}
+    clarify [label="Clarify"]; agreement [label="Agreement"]; change [label="Change impact"]; delivery [label="Delivery"]; audit [label="Activity"];
+    {rank=same;clarify;agreement;change;delivery;audit}
+    shell -> review; shell -> portfolio; shell -> overview;
+    overview -> {clarify agreement change delivery audit};
+  }
+  f -> shell; c -> shell;
+  svc [label="2  /  Client API service\nJSON requests and error handling", fillcolor="#d6e8f6"];
+  review -> svc; portfolio -> svc; {clarify agreement change delivery audit} -> svc;
+  route [label="3  /  POST /api/action\nInput validation • cookie session • project membership", fillcolor="#cce1f2"];
+  svc -> route;
+  subgraph cluster_domain {
+    label="4  /  SERVER DOMAIN OPERATIONS"; labeljust=l; fontsize=13; fontcolor="#41627e"; color="#aac4dc"; style="rounded,filled"; fillcolor="#e1edf6";
+    evidence [label="Scope compiler\nRule extraction • evidence spans\nOptional Gemini candidates"];
+    versions [label="Agreement + change engine\nVersion hash • dual approval\nCost/dependency assessment"];
+    lifecycle [label="Delivery and notices\nRole gates • milestones\nAudit history"];
+    {rank=same; evidence;versions;lifecycle}
+  }
+  route -> {evidence versions lifecycle};
+  db [shape=cylinder, style=filled, fillcolor="#cbdfef", label="5  /  Local SQLite\nTransactional project/session state"];
+  versions -> db; lifecycle -> db; route -> db [style=dashed,label="auth / project list"];
+}

@@ -1,0 +1,4 @@
+import {NextResponse} from 'next/server'
+import {store} from '../../../../lib/store.mjs'
+export const runtime='nodejs';export const dynamic='force-dynamic'
+export async function GET(){try{const db=store();await db.transaction(async tx=>{const r=await tx.one('SELECT version FROM br_schema_version WHERE version=1');if(!r)throw new Error('schema');if((process.env.BRIEFREADY_ENV==='production'||process.env.VERCEL==='1')){const role=await tx.one("SELECT current_user AS role,rolbypassrls,rolsuper FROM pg_roles WHERE rolname=current_user");if(role?.role!=='briefready_app'||role.rolbypassrls||role.rolsuper)throw new Error('unsafe database role')}});return NextResponse.json({status:'ready',schema:1},{headers:{'Cache-Control':'no-store'}})}catch{return NextResponse.json({status:'not_ready'},{status:503,headers:{'Cache-Control':'no-store'}})}}

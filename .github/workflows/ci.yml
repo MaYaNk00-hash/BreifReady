@@ -1,0 +1,28 @@
+name: BriefReady release gates
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: pip install -r test/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: npm run test:all
+        env:
+          RUN_BROWSER: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+      - run: docker build -t briefready:test .
